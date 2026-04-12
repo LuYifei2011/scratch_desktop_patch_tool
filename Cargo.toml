@@ -1,5 +1,6 @@
 [package]
 name = "scratch_desktop_patch"
+authors = ["Lu Yifei <luyifei2011-dev@outlook.com>"]
 version = "0.1.0"
 edition = "2021"
 description = "Scratch Desktop patch tool with lightweight GUI and i18n (Chinese/English)"
