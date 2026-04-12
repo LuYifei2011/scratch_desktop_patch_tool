@@ -43,8 +43,9 @@ pub fn request_elevation() -> bool {
     let args_str = args.join(" ");
 
     unsafe {
-        let operation: Vec<u16> = std::ffi::OsStr::new("runas\0")
+        let operation: Vec<u16> = std::ffi::OsStr::new("runas")
             .encode_wide()
+            .chain(std::iter::once(0))
             .collect();
         let file: Vec<u16> = exe
             .as_os_str()
@@ -94,6 +95,7 @@ fn is_elevated_windows() -> bool {
 }
 
 #[cfg(target_os = "windows")]
+#[link(name = "shell32")]
 unsafe extern "system" {
     fn ShellExecuteW(
         hwnd: *mut std::ffi::c_void,
@@ -103,9 +105,11 @@ unsafe extern "system" {
         directory: *const u16,
         show_cmd: i32,
     ) -> *mut std::ffi::c_void;
+}
 
-    fn GetCurrentProcess() -> *mut std::ffi::c_void;
-
+#[cfg(target_os = "windows")]
+#[link(name = "advapi32")]
+unsafe extern "system" {
     fn OpenProcessToken(
         process: *mut std::ffi::c_void,
         desired_access: u32,
@@ -119,7 +123,12 @@ unsafe extern "system" {
         length: u32,
         return_length: *mut u32,
     ) -> i32;
+}
 
+#[cfg(target_os = "windows")]
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn GetCurrentProcess() -> *mut std::ffi::c_void;
     fn CloseHandle(handle: *mut std::ffi::c_void) -> i32;
 }
 

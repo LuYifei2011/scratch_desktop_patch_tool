@@ -59,30 +59,11 @@ impl PatchApp {
 // ---------------------------------------------------------------------------
 
 fn load_cjk_fonts(ctx: &egui::Context) {
-    let font_paths: &[&str] = &[
-        #[cfg(target_os = "windows")]
-        "C:\\Windows\\Fonts\\msyh.ttc",  // Microsoft YaHei
-        #[cfg(target_os = "windows")]
-        "C:\\Windows\\Fonts\\simsun.ttc", // SimSun
-        #[cfg(target_os = "linux")]
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        #[cfg(target_os = "linux")]
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-        #[cfg(target_os = "linux")]
-        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
-        #[cfg(target_os = "linux")]
-        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
-        #[cfg(target_os = "linux")]
-        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
-        #[cfg(target_os = "macos")]
-        "/System/Library/Fonts/STHeiti Light.ttc",
-        #[cfg(target_os = "macos")]
-        "/System/Library/Fonts/PingFang.ttc",
-    ];
+    let font_paths = cjk_font_candidates();
 
     let mut fonts = egui::FontDefinitions::default();
 
-    for path in font_paths {
+    for path in &font_paths {
         if let Ok(data) = std::fs::read(path) {
             fonts.font_data.insert(
                 "cjk".to_owned(),
@@ -102,6 +83,34 @@ fn load_cjk_fonts(ctx: &egui::Context) {
     }
     // If no CJK font is found, the default fonts will be used.
     let _ = ctx;
+}
+
+/// Returns a list of candidate CJK font paths for the current platform.
+fn cjk_font_candidates() -> Vec<&'static str> {
+    let mut paths = Vec::new();
+
+    #[cfg(target_os = "windows")]
+    {
+        paths.push("C:\\Windows\\Fonts\\msyh.ttc");  // Microsoft YaHei
+        paths.push("C:\\Windows\\Fonts\\simsun.ttc"); // SimSun
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        paths.push("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc");
+        paths.push("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc");
+        paths.push("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc");
+        paths.push("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc");
+        paths.push("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc");
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        paths.push("/System/Library/Fonts/STHeiti Light.ttc");
+        paths.push("/System/Library/Fonts/PingFang.ttc");
+    }
+
+    paths
 }
 
 // ---------------------------------------------------------------------------
