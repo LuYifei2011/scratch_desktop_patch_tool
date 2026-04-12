@@ -1,0 +1,25 @@
+[package]
+name = "scratch_desktop_patch"
+authors = ["Lu Yifei <luyifei2011-dev@outlook.com>"]
+version = "0.1.0"
+edition = "2021"
+description = "Scratch Desktop patch tool with lightweight GUI and i18n (Chinese/English)"
+
+[[bin]]
+name = "scratch_desktop_patch"
+path = "src/main.rs"
+
+[dependencies]
+asar = "0.3"
+eframe = "0.29"
+egui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["tls"] }
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
