@@ -57,7 +57,7 @@ pub fn patch(
         script = format!("{}{}", gm_add_style, script);
     }
 
-    if app_type == AppType::TurboWarp && !script.contains("window.__SB2S_DESKTOP_TURBOWARP__") {
+    if app_type == AppType::TurboWarp {
         script = format!("window.__SB2S_DESKTOP_TURBOWARP__ = true;\n{}", script);
     }
 
