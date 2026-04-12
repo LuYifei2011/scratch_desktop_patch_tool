@@ -9,6 +9,7 @@ name = "scratch_desktop_patch"
 path = "src/main.rs"
 
 [dependencies]
+asar = "0.3"
 eframe = "0.29"
 egui = "0.29"
 serde = { version = "1", features = ["derive"] }

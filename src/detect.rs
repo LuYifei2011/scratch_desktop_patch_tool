@@ -1,5 +1,5 @@
 /// Detect Scratch 3 and TurboWarp installations by looking for
-/// `<AppFolder>\resources\app.asar` in the standard Windows install directories.
+/// `<AppFolder>/resources/app.asar` in platform-specific install directories.
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
@@ -38,7 +38,7 @@ pub fn detect_all() -> Vec<DetectedApp> {
 }
 
 /// Return the path to `app.asar` for the first matching folder found in the
-/// standard Windows installation roots.
+/// platform-specific installation roots.
 fn find_asar(folder_names: &[&str]) -> Option<PathBuf> {
     let bases = install_bases();
     for base in &bases {
@@ -52,15 +52,12 @@ fn find_asar(folder_names: &[&str]) -> Option<PathBuf> {
     None
 }
 
-/// Returns the set of base directories to search.
-/// On Windows these are %LOCALAPPDATA%\Programs, %ProgramFiles%, and
-/// %ProgramFiles(x86)%.  On other platforms an empty list is returned so
-/// the tool compiles and the "nothing found" code-path is exercised.
+/// Returns the set of base directories to search, depending on the platform.
 fn install_bases() -> Vec<PathBuf> {
+    let mut bases: Vec<PathBuf> = Vec::new();
+
     #[cfg(target_os = "windows")]
     {
-        let mut bases: Vec<PathBuf> = Vec::new();
-
         // Current-user NSIS/Squirrel install
         if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
             bases.push(PathBuf::from(local_app_data).join("Programs"));
@@ -75,12 +72,45 @@ fn install_bases() -> Vec<PathBuf> {
         if let Some(pf86) = std::env::var_os("ProgramFiles(x86)") {
             bases.push(PathBuf::from(pf86));
         }
-
-        bases
     }
 
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
     {
-        vec![]
+        // User-level installs
+        if let Some(home) = std::env::var_os("HOME") {
+            let home = PathBuf::from(home);
+            // Snap installs: ~/snap/<app>/current
+            bases.push(home.join("snap"));
+            // Flatpak user installs
+            bases.push(
+                home.join(".local")
+                    .join("share")
+                    .join("flatpak")
+                    .join("app"),
+            );
+            // AppImage or deb user installs
+            bases.push(home.join(".local").join("lib"));
+            bases.push(home.join(".local").join("share"));
+        }
+
+        // System-level installs
+        bases.push(PathBuf::from("/opt"));
+        bases.push(PathBuf::from("/usr/lib"));
+        bases.push(PathBuf::from("/usr/share"));
+        bases.push(PathBuf::from("/usr/local/lib"));
+        // Snap system installs
+        bases.push(PathBuf::from("/snap"));
+        // Flatpak system installs
+        bases.push(PathBuf::from("/var/lib/flatpak/app"));
     }
+
+    #[cfg(target_os = "macos")]
+    {
+        bases.push(PathBuf::from("/Applications"));
+        if let Some(home) = std::env::var_os("HOME") {
+            bases.push(PathBuf::from(home).join("Applications"));
+        }
+    }
+
+    bases
 }

@@ -4,6 +4,7 @@
 mod app;
 mod asar;
 mod detect;
+mod elevate;
 mod i18n;
 mod patcher;
 

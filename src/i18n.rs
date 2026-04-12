@@ -171,4 +171,11 @@ impl Strings {
     pub fn script_already_injected(&self) -> &'static str {
         self.zh_en("脚本已被添加，跳过重复添加", "Script already injected, skipping")
     }
+
+    pub fn err_no_permission(&self) -> &'static str {
+        self.zh_en(
+            "无权限写入目标文件，请以管理员身份运行本程序",
+            "No permission to write target file. Please run as administrator.",
+        )
+    }
 }

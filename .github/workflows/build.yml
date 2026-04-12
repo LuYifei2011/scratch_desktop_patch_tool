@@ -27,8 +27,8 @@ jobs:
           name: scratch_desktop_patch-windows-x64
           path: target/x86_64-pc-windows-msvc/release/scratch_desktop_patch.exe
 
-  test-linux:
-    name: Test (Linux)
+  build-linux:
+    name: Build & Test (Linux x64)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,5 +50,11 @@ jobs:
       - name: Run tests
         run: cargo test
 
-      - name: Build debug
-        run: cargo build
+      - name: Build release
+        run: cargo build --release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scratch_desktop_patch-linux-x64
+          path: target/release/scratch_desktop_patch

@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use crate::detect::{self, DetectedApp};
+use crate::elevate;
 use crate::i18n::{Language, Strings};
 use crate::patcher::{self, Action};
 
@@ -54,40 +55,52 @@ impl PatchApp {
 }
 
 // ---------------------------------------------------------------------------
-// Font loading (Windows system CJK fonts)
+// Font loading (platform CJK fonts)
 // ---------------------------------------------------------------------------
 
 fn load_cjk_fonts(ctx: &egui::Context) {
-    #[cfg(target_os = "windows")]
-    {
-        let font_paths = [
-            "C:\\Windows\\Fonts\\msyh.ttc",  // Microsoft YaHei
-            "C:\\Windows\\Fonts\\simsun.ttc", // SimSun
-        ];
+    let font_paths: &[&str] = &[
+        #[cfg(target_os = "windows")]
+        "C:\\Windows\\Fonts\\msyh.ttc",  // Microsoft YaHei
+        #[cfg(target_os = "windows")]
+        "C:\\Windows\\Fonts\\simsun.ttc", // SimSun
+        #[cfg(target_os = "linux")]
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        #[cfg(target_os = "linux")]
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        #[cfg(target_os = "linux")]
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        #[cfg(target_os = "linux")]
+        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+        #[cfg(target_os = "linux")]
+        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+        #[cfg(target_os = "macos")]
+        "/System/Library/Fonts/STHeiti Light.ttc",
+        #[cfg(target_os = "macos")]
+        "/System/Library/Fonts/PingFang.ttc",
+    ];
 
-        let mut fonts = egui::FontDefinitions::default();
+    let mut fonts = egui::FontDefinitions::default();
 
-        for path in &font_paths {
-            if let Ok(data) = std::fs::read(path) {
-                fonts.font_data.insert(
-                    "cjk".to_owned(),
-                    egui::FontData::from_owned(data),
-                );
-                // Insert CJK font as fallback for all families
-                for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-                    fonts
-                        .families
-                        .entry(family)
-                        .or_default()
-                        .push("cjk".to_owned());
-                }
-                ctx.set_fonts(fonts);
-                return;
+    for path in font_paths {
+        if let Ok(data) = std::fs::read(path) {
+            fonts.font_data.insert(
+                "cjk".to_owned(),
+                egui::FontData::from_owned(data),
+            );
+            // Insert CJK font as fallback for all families
+            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+                fonts
+                    .families
+                    .entry(family)
+                    .or_default()
+                    .push("cjk".to_owned());
             }
+            ctx.set_fonts(fonts);
+            return;
         }
     }
-    // On non-Windows platforms just use the default fonts (CJK won't render
-    // but the app will compile and run for development purposes).
+    // If no CJK font is found, the default fonts will be used.
     let _ = ctx;
 }
 
@@ -248,10 +261,24 @@ impl PatchApp {
             return;
         }
 
+        let app = self.detected[self.selected_idx].clone();
+
+        // Check write permissions; request elevation if needed
+        if !elevate::can_write(&app.asar_path) {
+            let s = Strings::new(self.lang);
+            if elevate::request_elevation() {
+                // Elevation requested — this process should exit,
+                // a new elevated process will take over.
+                std::process::exit(0);
+            } else {
+                self.log.push(s.err_no_permission().to_owned());
+                return;
+            }
+        }
+
         self.phase = Phase::Working;
         self.log.clear();
 
-        let app = self.detected[self.selected_idx].clone();
         let action = self.action;
         let lang = self.lang;
 
