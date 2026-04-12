@@ -49,11 +49,7 @@ pub fn pack(src_dir: &Path, asar_path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn pack_dir(
-    root: &Path,
-    dir: &Path,
-    writer: &mut asar::AsarWriter,
-) -> io::Result<()> {
+fn pack_dir(root: &Path, dir: &Path, writer: &mut asar::AsarWriter) -> io::Result<()> {
     let mut items: Vec<fs::DirEntry> = fs::read_dir(dir)?.collect::<io::Result<_>>()?;
     // Sort for determinism
     items.sort_by_key(|e| e.file_name());
@@ -91,11 +87,7 @@ mod tests {
         let src = TempDir::new().unwrap();
         fs::write(src.path().join("hello.txt"), b"Hello, world!").unwrap();
         fs::create_dir(src.path().join("sub")).unwrap();
-        fs::write(
-            src.path().join("sub").join("data.bin"),
-            b"\x00\x01\x02\x03",
-        )
-        .unwrap();
+        fs::write(src.path().join("sub").join("data.bin"), b"\x00\x01\x02\x03").unwrap();
 
         let asar_path = src.path().join("test.asar");
         pack(src.path(), &asar_path).unwrap();

@@ -75,7 +75,12 @@ pub fn request_elevation() -> bool {
 fn is_elevated_windows() -> bool {
     unsafe {
         let mut token: *mut std::ffi::c_void = std::ptr::null_mut();
-        if OpenProcessToken(GetCurrentProcess(), 0x0008 /* TOKEN_QUERY */, &mut token) == 0 {
+        if OpenProcessToken(
+            GetCurrentProcess(),
+            0x0008, /* TOKEN_QUERY */
+            &mut token,
+        ) == 0
+        {
             return false;
         }
 

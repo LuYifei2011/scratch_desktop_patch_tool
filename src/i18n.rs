@@ -38,10 +38,7 @@ impl Strings {
     }
 
     pub fn window_title(&self) -> &'static str {
-        self.zh_en(
-            "Scratch Desktop 修补工具",
-            "Scratch Desktop Patch Tool",
-        )
+        self.zh_en("Scratch Desktop 修补工具", "Scratch Desktop Patch Tool")
     }
 
     pub fn app_description(&self) -> &'static str {
@@ -110,11 +107,17 @@ impl Strings {
     }
 
     pub fn patch_complete(&self) -> &'static str {
-        self.zh_en("修补完成！请重新启动应用。", "Patch complete! Please restart the application.")
+        self.zh_en(
+            "修补完成！请重新启动应用。",
+            "Patch complete! Please restart the application.",
+        )
     }
 
     pub fn restore_complete(&self) -> &'static str {
-        self.zh_en("还原完成！请重新启动应用。", "Restore complete! Please restart the application.")
+        self.zh_en(
+            "还原完成！请重新启动应用。",
+            "Restore complete! Please restart the application.",
+        )
     }
 
     pub fn step_downloading_script(&self) -> &'static str {
@@ -126,7 +129,10 @@ impl Strings {
     }
 
     pub fn step_backup_exists(&self) -> &'static str {
-        self.zh_en("备份已存在，跳过备份步骤", "Backup already exists, skipping backup step")
+        self.zh_en(
+            "备份已存在，跳过备份步骤",
+            "Backup already exists, skipping backup step",
+        )
     }
 
     pub fn step_extracting(&self) -> &'static str {
@@ -161,7 +167,10 @@ impl Strings {
     }
 
     pub fn err_html_no_body(&self) -> &'static str {
-        self.zh_en("HTML 文件中未找到 </body>", "Could not find </body> in HTML file")
+        self.zh_en(
+            "HTML 文件中未找到 </body>",
+            "Could not find </body> in HTML file",
+        )
     }
 
     pub fn err_target_dir_missing(&self) -> &'static str {
@@ -169,7 +178,10 @@ impl Strings {
     }
 
     pub fn script_already_injected(&self) -> &'static str {
-        self.zh_en("脚本已被添加，跳过重复添加", "Script already injected, skipping")
+        self.zh_en(
+            "脚本已被添加，跳过重复添加",
+            "Script already injected, skipping",
+        )
     }
 
     pub fn err_no_permission(&self) -> &'static str {
@@ -177,5 +189,25 @@ impl Strings {
             "无权限写入目标文件，请以管理员身份运行本程序",
             "No permission to write target file. Please run as administrator.",
         )
+    }
+
+    pub fn about_label(&self) -> &'static str {
+        self.zh_en("关于", "About")
+    }
+
+    pub fn about_author(&self) -> &'static str {
+        self.zh_en("作者", "Author")
+    }
+
+    pub fn about_project_repo(&self) -> &'static str {
+        self.zh_en("项目仓库", "Project Repository")
+    }
+
+    pub fn about_sb2s_repo(&self) -> &'static str {
+        self.zh_en("sb2s 脚本仓库", "sb2s Script Repository")
+    }
+
+    pub fn about_license(&self) -> &'static str {
+        self.zh_en("许可证", "License")
     }
 }

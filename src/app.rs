@@ -65,10 +65,9 @@ fn load_cjk_fonts(ctx: &egui::Context) {
 
     for path in &font_paths {
         if let Ok(data) = std::fs::read(path) {
-            fonts.font_data.insert(
-                "cjk".to_owned(),
-                egui::FontData::from_owned(data),
-            );
+            fonts
+                .font_data
+                .insert("cjk".to_owned(), egui::FontData::from_owned(data));
             // Insert CJK font as fallback for all families
             for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
                 fonts
@@ -91,7 +90,7 @@ fn cjk_font_candidates() -> Vec<&'static str> {
 
     #[cfg(target_os = "windows")]
     {
-        paths.push("C:\\Windows\\Fonts\\msyh.ttc");  // Microsoft YaHei
+        paths.push("C:\\Windows\\Fonts\\msyh.ttc"); // Microsoft YaHei
         paths.push("C:\\Windows\\Fonts\\simsun.ttc"); // SimSun
     }
 
@@ -165,11 +164,14 @@ impl eframe::App for PatchApp {
             // ----- Top bar: title + language toggle -----
             ui.horizontal(|ui: &mut egui::Ui| {
                 ui.heading(s.window_title());
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui: &mut egui::Ui| {
-                    if ui.button(self.lang.button_label()).clicked() {
-                        self.lang = self.lang.toggle();
-                    }
-                });
+                ui.with_layout(
+                    egui::Layout::right_to_left(egui::Align::Center),
+                    |ui: &mut egui::Ui| {
+                        if ui.button(self.lang.button_label()).clicked() {
+                            self.lang = self.lang.toggle();
+                        }
+                    },
+                );
             });
 
             ui.label(s.app_description());
@@ -190,12 +192,8 @@ impl eframe::App for PatchApp {
                     .find(|(_, a)| a.name == *name);
 
                 if let Some((i, app)) = found_app {
-                    let label = format!(
-                        "[{}] {} — {}",
-                        s.found(),
-                        app.name,
-                        app.asar_path.display()
-                    );
+                    let label =
+                        format!("[{}] {} — {}", s.found(), app.name, app.asar_path.display());
                     ui.radio_value(
                         &mut self.selected_idx,
                         i,
@@ -208,7 +206,9 @@ impl eframe::App for PatchApp {
                                 .color(egui::Color32::GRAY),
                         );
                         ui.label(
-                            egui::RichText::new(s.not_found_hint()).color(egui::Color32::GRAY).small(),
+                            egui::RichText::new(s.not_found_hint())
+                                .color(egui::Color32::GRAY)
+                                .small(),
                         );
                     });
                 }
@@ -230,10 +230,12 @@ impl eframe::App for PatchApp {
             ui.separator();
 
             // ----- Execute button -----
-            let can_execute =
-                !self.detected.is_empty() && self.phase != Phase::Working;
+            let can_execute = !self.detected.is_empty() && self.phase != Phase::Working;
             ui.add_enabled_ui(can_execute, |ui: &mut egui::Ui| {
-                if ui.button(egui::RichText::new(s.execute()).size(16.0)).clicked() {
+                if ui
+                    .button(egui::RichText::new(s.execute()).size(16.0))
+                    .clicked()
+                {
                     self.start_work(ctx);
                 }
             });
@@ -250,11 +252,33 @@ impl eframe::App for PatchApp {
             egui::ScrollArea::vertical()
                 .auto_shrink([false; 2])
                 .stick_to_bottom(true)
+                .max_height(ui.available_height() - 80.0)
                 .show(ui, |ui: &mut egui::Ui| {
                     for line in &self.log {
                         ui.monospace(line);
                     }
                 });
+
+            ui.separator();
+
+            // ----- About section -----
+            ui.horizontal_wrapped(|ui: &mut egui::Ui| {
+                ui.label(egui::RichText::new(s.about_label()).strong());
+                ui.label(" | ");
+                ui.label(format!("{}: Lu Yifei", s.about_author()));
+                ui.label(" | ");
+                ui.hyperlink_to(
+                    s.about_project_repo(),
+                    "https://github.com/LuYifei2011/scratch_desktop_patch_tool",
+                );
+                ui.label(" | ");
+                ui.hyperlink_to(
+                    s.about_sb2s_repo(),
+                    "https://github.com/LuYifei2011/scratchblocks-to-scratch",
+                );
+                ui.label(" | ");
+                ui.label(format!("{}: MIT", s.about_license()));
+            });
         });
 
         // Keep repainting while the worker is running
@@ -305,9 +329,7 @@ impl PatchApp {
             };
 
             let result = match action {
-                Action::Patch => {
-                    patcher::patch(&app.asar_path, app.app_type, &s, &mut log_fn)
-                }
+                Action::Patch => patcher::patch(&app.asar_path, app.app_type, &s, &mut log_fn),
                 Action::Restore => patcher::restore(&app.asar_path, &s, &mut log_fn),
             };
 

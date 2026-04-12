@@ -137,10 +137,7 @@ pub fn restore(asar_path: &Path, s: &Strings, log: &mut dyn FnMut(&str)) -> Resu
 /// extracted asar directory.
 fn target_paths(extracted: &Path, app_type: AppType) -> (PathBuf, PathBuf) {
     match app_type {
-        AppType::Scratch => (
-            extracted.to_path_buf(),
-            extracted.join("index.html"),
-        ),
+        AppType::Scratch => (extracted.to_path_buf(), extracted.join("index.html")),
         AppType::TurboWarp => {
             let gui_dir = extracted
                 .join("dist-renderer-webpack")
@@ -165,7 +162,10 @@ fn inject_script_tag(html_file: &Path, s: &Strings) -> io::Result<()> {
     }
 
     if !content.contains("</body>") {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, s.err_html_no_body()));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            s.err_html_no_body(),
+        ));
     }
 
     // Replace any existing script tag referencing the same file, or just
